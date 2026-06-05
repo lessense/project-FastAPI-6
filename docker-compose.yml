@@ -6,11 +6,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - DATABASE_URL=sqlite:///./sqlite.db
-      - SECRET_KEY=${SECRET_KEY:-your-secret-key}
-      - ALGORITHM=${ALGORITHM:-HS256}
-      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
-      - DEBUG=${DEBUG:-True}
+      - DATABASE_URL=sqlite:///./data/sqlite.db
     volumes:
-      - ./sqlite.db:/app/sqlite.db
+      - ./data:/app/data
     restart: unless-stopped
