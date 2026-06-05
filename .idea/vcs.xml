@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/d-fastapi" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/dfastapi" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/project-FastAPI-4" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/project-FastAPI-4/dfastapi" vcs="Git" />
+  </component>
+</project>
