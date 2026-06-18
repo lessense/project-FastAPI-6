@@ -8,6 +8,7 @@ from src.api.comments import router as comments_router
 from src.api.users import router as users_router
 from src.api.location import router as location_router
 from src.api.auth import router as auth_router
+from src.api.pages import router as pages_router
 
 # Импортируем наши исключения
 from src.core.exceptions import NotFoundException, AlreadyExistsException, InfrastructureException
@@ -46,5 +47,6 @@ def create_app() -> FastAPI:
     app.include_router(users_router, prefix="/api/v1")
     app.include_router(comments_router, prefix="/api/v1")
     app.include_router(location_router, prefix="/api/v1")
+    app.include_router(pages_router, prefix="/api/v1")
 
     return app

@@ -1,33 +1,52 @@
-from src.infrastructure.sqlite.repositories.category import CategoryRepository
-from src.core.exceptions import AlreadyExistsException, NotFoundException
-from src.schemas.categories import CategoryCreate, CategoryUpdate
+from typing import List, Optional
+from sqlalchemy.orm import Session
+from src.infrastructure.sqlite.repositories.category_repository import CategoryRepository
+from src.core.exceptions import NotFoundError, DatabaseError
+from src.schemas.category import CategoryCreate, CategoryUpdate, CategoryOut
+
 
 class CategoryUseCase:
-    def __init__(self):
-        self.repo = CategoryRepository()
+    def __init__(self, db: Session):
+        self.repo = CategoryRepository(db)
 
-    def create_category(self, data: CategoryCreate):
+    def get_all(self) -> List[CategoryOut]:
         try:
-            return self.repo.create(data)
-        except AlreadyExistsException as e:
-            raise AlreadyExistsException(f"Не удалось создать категорию '{data.title}': {e.message}")
+            categories = self.repo.get_all()
+            return [CategoryOut.model_validate(cat) for cat in categories]
+        except DatabaseError as e:
+            raise e
 
-    def get_all(self):
-        return self.repo.get_all()
+    def get_by_id(self, category_id: int) -> Optional[CategoryOut]:
+        try:
+            category = self.repo.get_by_id(category_id)
+            if not category:
+                raise NotFoundError("Категория", id=category_id)
+            return CategoryOut.model_validate(category)
+        except DatabaseError as e:
+            raise e
 
-    def get_by_id(self, category_id: int):
-        category = self.repo.get_by_id(category_id)
-        if not category:
-            raise NotFoundException(f"Категория с ID {category_id} не существует")
-        return category
+    def create_category(self, data: CategoryCreate) -> CategoryOut:
+        try:
+            category = self.repo.create(data.model_dump())
+            return CategoryOut.model_validate(category)
+        except DatabaseError as e:
+            raise e
 
-    def update_category(self, category_id: int, data: CategoryUpdate):
-        category = self.repo.update(category_id, data)
-        if not category:
-            raise NotFoundException(f"Не удалось обновить: категория {category_id} не найдена")
-        return category
+    def update_category(self, category_id: int, data: CategoryUpdate) -> CategoryOut:
+        try:
+            update_data = {k: v for k, v in data.model_dump().items() if v is not None}
+            if not update_data:
+                raise ValueError("Нет данных для обновления")
+            category = self.repo.update(category_id, update_data)
+            if not category:
+                raise NotFoundError("Категория", id=category_id)
+            return CategoryOut.model_validate(category)
+        except DatabaseError as e:
+            raise e
 
-    def delete_category(self, category_id: int):
-        if not self.repo.delete(category_id):
-            raise NotFoundException(f"Удаление невозможно: категория {category_id} не найдена")
-        return True
+    def delete_category(self, category_id: int) -> None:
+        try:
+            if not self.repo.delete(category_id):
+                raise NotFoundError("Категория", id=category_id)
+        except DatabaseError as e:
+            raise e

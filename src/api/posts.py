@@ -20,11 +20,8 @@ def get_use_case(db: Session = Depends(get_db)) -> PostUseCase:
 
 @router.get("/", response_model=List[PostOut])
 async def get_all_posts(use_case: PostUseCase = Depends(get_use_case)):
-    """Получить все посты (доступно всем)."""
-    try:
-        return use_case.get_all()
-    except AppException as e:
-        raise HTTPException(status_code=e.status_code, detail=e.message)
+    """Получить все посты."""
+    return use_case.get_all()  # ← временно используем get_all() вместо get_published()
 
 
 @router.get("/{post_id}", response_model=PostOut)
